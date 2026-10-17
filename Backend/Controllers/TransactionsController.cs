@@ -20,9 +20,15 @@ namespace Backend.Controllers
             _context = context;
         }
 
+        /// <summary>
+        /// Menghasilkan nomor invoice berikutnya untuk kasir yang sedang aktif.
+        /// Format baku: [5 Digit IdUser][ddMMyy][3 Digit Running Number]
+        /// Contoh: IdUser 76985 pada tanggal 4 Sep 2026 transaksi ke-1 -> "76985040926001"
+        /// </summary>
         [HttpGet("next-invoice")]
         public async Task<ActionResult<object>> GetNextInvoice([FromQuery] string? userId)
         {
+            // Normalisasi ID User menjadi 5 karakter (contoh: "1" -> "00001")
             var formattedUserId = string.IsNullOrWhiteSpace(userId) ? "00001" : userId.Trim().PadLeft(5, '0');
             if (formattedUserId.Length > 5) formattedUserId = formattedUserId.Substring(0, 5);
 
@@ -30,12 +36,19 @@ namespace Backend.Controllers
             return Ok(new { invoiceNo });
         }
 
+        /// <summary>
+        /// Logika generator nomor invoice:
+        /// 1. Ambil tanggal hari ini dalam format ddMMyy (contoh: "040926")
+        /// 2. Buat prefix: {IdUser}{ddMMyy}
+        /// 3. Cari nomor transaksi terakhir di database yang memiliki prefix tersebut
+        /// 4. Naikkan running number sebesar 1 (format 3 digit: 001, 002, dst.)
+        /// </summary>
         private async Task<string> GenerateInvoiceNumber(string userId)
         {
             var dateStr = DateTime.Now.ToString("ddMMyy");
             var prefix = $"{userId}{dateStr}";
 
-            // Find transactions starting with this prefix to get latest running number
+            // Cari transaksi yang memiliki awalan prefix hari ini untuk kasir ini
             var existingInvoices = await _context.TrTransactions
                 .Where(t => t.InvoiceNo.StartsWith(prefix))
                 .Select(t => t.InvoiceNo)
@@ -47,6 +60,7 @@ namespace Backend.Controllers
                 var maxNo = 0;
                 foreach (var inv in existingInvoices)
                 {
+                    // Ambil 3 digit terakhir setelah prefix
                     if (inv.Length >= prefix.Length + 3 &&
                         int.TryParse(inv.Substring(prefix.Length, 3), out int num))
                     {
@@ -59,6 +73,16 @@ namespace Backend.Controllers
             return $"{prefix}{nextRunningNo:D3}";
         }
 
+        /// <summary>
+        /// Menyimpan transaksi belanja kasir:
+        /// 1. Validasi keranjang belanja (tidak boleh kosong)
+        /// 2. Validasi kasir dan metode pembayaran
+        /// 3. Validasi stok barang: jika diminta > stok, kembalikan error "Jumlah barang yang dimasukkan melebihi sisa stok."
+        /// 4. Potong sisa stok barang secara otomatis
+        /// 5. Hitung harga diskon: Price * (1 - Diskon/100) * Qty
+        /// 6. Simpan header TrTransaction & rincian TrTransactionDetail
+        /// 7. Hasilkan nomor invoice baru untuk transaksi berikutnya
+        /// </summary>
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateTransactionRequest request)
         {
@@ -74,7 +98,7 @@ namespace Backend.Controllers
             var userId = string.IsNullOrWhiteSpace(request.IdUser) ? "00001" : request.IdUser.Trim().PadLeft(5, '0');
             if (userId.Length > 5) userId = userId.Substring(0, 5);
 
-            // Validate user
+            // 1. Validasi kasir aktif
             var user = await _context.MsUsers.FirstOrDefaultAsync(u => u.IdUser == userId && u.Stsrc);
             if (user == null)
             {
@@ -85,7 +109,7 @@ namespace Backend.Controllers
                 });
             }
 
-            // Validate payment method
+            // 2. Validasi metode pembayaran aktif
             var paymentMethod = await _context.LtPaymentMethods
                 .FirstOrDefaultAsync(p => p.IdPaymentMethod == request.IdPaymentMethod && p.Stsrc);
             if (paymentMethod == null)
@@ -97,7 +121,7 @@ namespace Backend.Controllers
                 });
             }
 
-            // Validate stock and prepare details
+            // 3. Ambil data produk sekaligus (efisiensi query / hindari N+1)
             var productIds = request.Items.Select(i => i.IdProduct).Distinct().ToList();
             var products = await _context.MsProducts
                 .Where(p => productIds.Contains(p.IdProduct) && p.Stsrc)
@@ -118,7 +142,7 @@ namespace Backend.Controllers
                     });
                 }
 
-                // Check stock
+                // Validasi aturan stok (Spesifikasi: pesan error harus persis sama)
                 if (item.Qty > product.Stock)
                 {
                     return BadRequest(new CreateTransactionResponse
@@ -128,9 +152,10 @@ namespace Backend.Controllers
                     });
                 }
 
-                // Deduct stock
+                // Kurangi stok barang di database
                 product.Stock -= item.Qty;
 
+                // Perhitungan diskon dan subtotal
                 var price = product.Price;
                 var discount = product.Discount;
                 var discountedPrice = price * (1 - (discount / 100m));
@@ -153,6 +178,7 @@ namespace Backend.Controllers
                 });
             }
 
+            // Nomor invoice transaksi saat ini
             var invoiceNo = await GenerateInvoiceNumber(userId);
 
             var transaction = new TrTransaction
@@ -172,7 +198,7 @@ namespace Backend.Controllers
             _context.TrTransactions.Add(transaction);
             await _context.SaveChangesAsync();
 
-            // Next invoice number
+            // Nomor invoice berikutnya untuk siap dipakai transaksi selanjutnya
             var nextInvoiceNo = await GenerateInvoiceNumber(userId);
 
             return Ok(new CreateTransactionResponse
@@ -184,6 +210,14 @@ namespace Backend.Controllers
             });
         }
 
+        /// <summary>
+        /// Mengambil riwayat transaksi:
+        /// - Wajib filter berdasarkan tanggal (YYYY-MM-DD)
+        /// - Kasir: Hanya melihat transaksi miliknya sendiri
+        /// - Admin: Melihat transaksi dari seluruh kasir
+        /// - Urutan: Ascending berdasarkan TransactionDate
+        /// - Pagination: Maksimal 20 item per halaman
+        /// </summary>
         [HttpGet("history")]
         public async Task<ActionResult<PagedResult<TransactionHistoryItemDto>>> GetHistory(
             [FromQuery] string? date,

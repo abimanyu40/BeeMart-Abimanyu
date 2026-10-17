@@ -56,18 +56,27 @@ namespace Backend.Data
                 products.Add(new MsProduct { IdProduct = Guid.NewGuid().ToString(), Name = "Apel Hijau", Weight = 1.0m, Stock = 25, Price = 28000, Discount = 0, Stsrc = true, Datein = DateTime.UtcNow, Userin = "SYSTEM" });
                 products.Add(new MsProduct { IdProduct = Guid.NewGuid().ToString(), Name = "Susu UHT Full Cream", Weight = 1.0m, Stock = 40, Price = 18000, Discount = 0, Stsrc = true, Datein = DateTime.UtcNow, Userin = "SYSTEM" });
 
-                // Try parse products from QUERY CREATE TABLE N INSERT DATA.sql if available
-                var sqlPath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "QUERY CREATE TABLE N INSERT DATA.sql");
-                if (!File.Exists(sqlPath))
+                // Try to locate QUERY CREATE TABLE N INSERT DATA.sql dynamically from project folders
+                string? sqlPath = null;
+                var candidates = new[]
                 {
-                    sqlPath = Path.Combine(Directory.GetCurrentDirectory(), "QUERY CREATE TABLE N INSERT DATA.sql");
-                }
-                if (!File.Exists(sqlPath))
+                    Path.Combine(Directory.GetCurrentDirectory(), "QUERY CREATE TABLE N INSERT DATA.sql"),
+                    Path.Combine(Directory.GetCurrentDirectory(), "..", "QUERY CREATE TABLE N INSERT DATA.sql"),
+                    Path.Combine(AppContext.BaseDirectory, "QUERY CREATE TABLE N INSERT DATA.sql"),
+                    Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "QUERY CREATE TABLE N INSERT DATA.sql"),
+                    Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "QUERY CREATE TABLE N INSERT DATA.sql")
+                };
+
+                foreach (var candidate in candidates)
                 {
-                    sqlPath = @"d:\Project\BeeMart\QUERY CREATE TABLE N INSERT DATA.sql";
+                    if (File.Exists(candidate))
+                    {
+                        sqlPath = Path.GetFullPath(candidate);
+                        break;
+                    }
                 }
 
-                if (File.Exists(sqlPath))
+                if (sqlPath != null && File.Exists(sqlPath))
                 {
                     try
                     {
