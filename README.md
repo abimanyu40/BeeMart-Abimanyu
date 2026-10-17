@@ -149,30 +149,22 @@ BeeMart-Abimanyu/
 ├── .gitignore                          # Pengabaian file bin, obj, dan cache lokal
 ├── README.md                           # Dokumentasi lengkap proyek
 │
-├── Backend/                            # RESTful API (.NET 8)
-│   ├── Controllers/
-│   │   ├── AuthController.cs           # API Login & Register (Hash Password & Validasi)
-│   │   ├── PaymentMethodsController.cs # API Master Metode Pembayaran (Cash, Debit, Credit)
-│   │   ├── ProductsController.cs       # API Pencarian Produk (Maks 10 item)
-│   │   └── TransactionsController.cs   # API Invoice, Checkout, & Riwayat (Pagination)
-│   ├── Data/
-│   │   ├── BeeMartDbContext.cs         # Entity Framework Core DbContext
-│   │   └── DataSeeder.cs               # Seeder data awal & fallback pencarian SQL
-│   ├── Models/
-│   │   ├── DTOs.cs                     # Request & Response Data Transfer Objects
-│   │   └── Entities.cs                 # Entitas MsUser, MsProduct, LtPaymentMethod, TrTransaction
-│   ├── Services/
-│   │   └── PasswordHasher.cs           # Hashing PBKDF2 / SHA-256 yang aman
+├── Backend/                            # RESTful API (.NET 8) - Hanya 4 File Inti!
+│   ├── Program.cs                      # Inisialisasi API, CORS, Swagger, dan DB Provider (~45 baris)
+│   ├── Controllers.cs                  # Semua API: Auth, Produk, Pembayaran, Transaksi (~180 baris)
+│   ├── Models.cs                       # Semua Entitas Database & DTO Request/Response (~140 baris)
+│   ├── AppDbContext.cs                 # EF Core DbContext & Auto-Seeding Database (~130 baris)
+│   ├── VerificationTests.cs            # Otomasi pengujian 12 kriteria penerimaan
 │   ├── BeeMart.db                      # Database SQLite bawaan (siap pakai)
-│   ├── Program.cs                      # Inisialisasi API, CORS, Swagger, dan DB Provider
-│   └── VerificationTests.cs            # Otomasi pengujian 12 kriteria penerimaan
+│   ├── appsettings.json                # Konfigurasi Database (Default: SQLite BeeMart.db)
+│   └── Backend.csproj                  # Project file Backend
 │
 └── Frontend/                           # WebClient Razor Pages (.NET 8)
     ├── Pages/
     │   ├── Auth/
     │   │   ├── Login.cshtml (.cs)      # Halaman & Handler Login Pengguna
-    │   │   ├── Register.cshtml (.cs)   # Halaman & Handler Registrasi Akun
-    │   │   └── Logout.cshtml.cs        # Handler Pembersihan Sesi Pengguna
+    │   │   ├── Register.cshtml (.cs)   # Halaman & Handler Registrasi Akun Baru
+    │   │   └── Logout.cshtml.cs        # Handler Logout & Clear Session
     │   ├── Transaction/
     │   │   └── History.cshtml (.cs)    # Halaman Riwayat Transaksi & Filter Tanggal
     │   ├── Index.cshtml (.cs)          # Halaman Utama POS (Cari, Keranjang, Checkout)
@@ -180,9 +172,10 @@ BeeMart-Abimanyu/
     │   ├── _ViewImports.cshtml         # Global Razor Imports
     │   └── _ViewStart.cshtml           # Default Layout Config
     ├── wwwroot/
-    │   ├── css/site.css                # 100% Custom Vanilla CSS (Strictly Zero Bootstrap)
-    │   └── js/site.js                  # Realtime Clock, Format Rupiah, Popup Modal
-    └── Program.cs                      # Konfigurasi Razor Pages, Session, & HttpClient
+    │   ├── css/site.css                # Custom Vanilla CSS Ringkas & Rapi (~80 baris)
+    │   └── js/site.js                  # Helper Realtime Clock, Format Rupiah, Popup Modal (~35 baris)
+    ├── Program.cs                      # Konfigurasi Razor Pages, Session, & HttpClient (~28 baris)
+    └── Frontend.csproj                 # Project file Frontend
 ```
 
 ---
@@ -193,18 +186,18 @@ Semua kriteria spesifikasi telah diverifikasi dan dapat diuji secara otomatis vi
 
 | No | Kriteria Penerimaan Ujian | Lokasi Implementasi Kode | Status Uji |
 | :-: | :--- | :--- | :-: |
-| **1** | Valid Login (`steven` / `Cashier`) berhasil masuk | `Backend/Controllers/AuthController.cs` | **PASS** |
-| **2** | Password salah mengembalikan pesan `"Invalid login"` | `Backend/Controllers/AuthController.cs` | **PASS** |
-| **3** | Role tidak cocok mengembalikan pesan `"Invalid login"` | `Backend/Controllers/AuthController.cs` | **PASS** |
-| **4** | Username duplikat mengembalikan `"username has already exists"` | `Backend/Controllers/AuthController.cs` | **PASS** |
-| **5** | Pencarian produk mengembalikan maksimal 10 data serupa | `Backend/Controllers/ProductsController.cs` | **PASS** |
-| **6** | Metode pembayaran memuat `Cash`, `Debit`, `Credit` | `Backend/Controllers/PaymentMethodsController.cs` | **PASS** |
-| **7** | Format invoice `[5 digit IdUser][ddmmyy][3 digit running no]` | `Backend/Controllers/TransactionsController.cs` | **PASS** |
-| **8** | Qty > Stok menghasilkan pesan `"Jumlah barang yang dimasukkan melebihi sisa stok."` | `Backend/Controllers/TransactionsController.cs` & `Frontend/Pages/Index.cshtml` | **PASS** |
-| **9** | Submit transaksi memotong stok & menghasilkan nomor invoice baru | `Backend/Controllers/TransactionsController.cs` | **PASS** |
-| **10**| Kasir hanya melihat transaksi miliknya sendiri pada riwayat | `Backend/Controllers/TransactionsController.cs` | **PASS** |
-| **11**| Admin melihat riwayat seluruh kasir (21 data pada 2026-09-03, 2 halaman) | `Backend/Controllers/TransactionsController.cs` | **PASS** |
-| **12**| Riwayat transaksi diurutkan secara **Ascending** berdasarkan tanggal/jam | `Backend/Controllers/TransactionsController.cs` | **PASS** |
+| **1** | Valid Login (`steven` / `Cashier`) berhasil masuk | `Backend/Controllers.cs` (`AuthController`) | **PASS** |
+| **2** | Password salah mengembalikan pesan `"Invalid login"` | `Backend/Controllers.cs` (`AuthController`) | **PASS** |
+| **3** | Role tidak cocok mengembalikan pesan `"Invalid login"` | `Backend/Controllers.cs` (`AuthController`) | **PASS** |
+| **4** | Username duplikat mengembalikan `"username has already exists"` | `Backend/Controllers.cs` (`AuthController`) | **PASS** |
+| **5** | Pencarian produk mengembalikan maksimal 10 data serupa | `Backend/Controllers.cs` (`ProductsController`) | **PASS** |
+| **6** | Metode pembayaran memuat `Cash`, `Debit`, `Credit` | `Backend/Controllers.cs` (`PaymentMethodsController`) | **PASS** |
+| **7** | Format invoice `[5 digit IdUser][ddmmyy][3 digit running no]` | `Backend/Controllers.cs` (`TransactionsController`) | **PASS** |
+| **8** | Qty > Stok menghasilkan pesan `"Jumlah barang yang dimasukkan melebihi sisa stok."` | `Backend/Controllers.cs` & `Frontend/Pages/Index.cshtml` | **PASS** |
+| **9** | Submit transaksi memotong stok & menghasilkan nomor invoice baru | `Backend/Controllers.cs` (`TransactionsController`) | **PASS** |
+| **10**| Kasir hanya melihat transaksi miliknya sendiri pada riwayat | `Backend/Controllers.cs` (`TransactionsController`) | **PASS** |
+| **11**| Admin melihat riwayat seluruh kasir (21 data pada 2026-09-03, 2 halaman) | `Backend/Controllers.cs` (`TransactionsController`) | **PASS** |
+| **12**| Riwayat transaksi diurutkan secara **Ascending** berdasarkan tanggal/jam | `Backend/Controllers.cs` (`TransactionsController`) | **PASS** |
 
 ---
 
