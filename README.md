@@ -13,7 +13,6 @@ Cukup **klik dua kali** file berikut di Windows Explorer, atau jalankan via term
 ```cmd
 run.cmd
 ```
-*(Atau `.\run.ps1` jika menggunakan PowerShell)*
 
 > 🌟 **Apa yang terjadi secara otomatis:**
 > 1. Server **Backend API** aktif di: `http://localhost:5000` (menggunakan database SQLite bawaan tanpa setup eksternal).
@@ -38,7 +37,7 @@ Hasil: `[PASS] RESULTS: 12 of 12 TESTS PASSED!`
 
 ## 🔑 Akun Default untuk Login
 
-Semua akun di bawah ini telah di-hash dengan aman (PBKDF2 / SHA-256) dan siap langsung digunakan:
+Semua akun di bawah ini telah di-hash dengan standar SHA-256 dan siap langsung digunakan:
 
 | Username | Password | Role (Pilihan Dropdown) | ID User | Hak Akses & Keterangan |
 | :--- | :--- | :--- | :--- | :--- |
@@ -143,7 +142,7 @@ BeeMart-Abimanyu/
 ├── BeeMart.sln                         # Solusi Visual Studio (Backend & Frontend)
 ├── BeeMart.pdf                         # Dokumen Spesifikasi Ujian (.NET Bootcamp)
 ├── QUERY CREATE TABLE N INSERT DATA.sql# Skrip DDL & DML SQL Server
-├── run.cmd / run.ps1                   # Skrip 1-Klik Menjalankan Backend + Frontend
+├── run.cmd                             # Skrip 1-Klik Menjalankan Backend + Frontend
 ├── test.cmd                            # Skrip 1-Klik Menjalankan 12 Automated Tests
 ├── stop.cmd                            # Skrip 1-Klik Menghentikan Layanan
 ├── .gitignore                          # Pengabaian file bin, obj, dan cache lokal

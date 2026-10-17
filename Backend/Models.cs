@@ -193,34 +193,10 @@ namespace Backend.Models
     // ==============================================================
     public static class SimpleHash
     {
-        public static string Sha256(string text)
-        {
-            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(text));
-            return Convert.ToHexString(bytes).ToLower();
-        }
+        public static string Sha256(string text) =>
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))).ToLower();
 
-        public static bool Verify(string password, string hash)
-        {
-            if (string.IsNullOrEmpty(password) || string.IsNullOrEmpty(hash)) return false;
-
-            // Dukung verifikasi hash lama (PBKDF2) jika ada di database bawaan
-            if (hash.StartsWith("10000."))
-            {
-                try
-                {
-                    var parts = hash.Split('.', 3);
-                    var salt = Convert.FromBase64String(parts[1]);
-                    var key = Convert.FromBase64String(parts[2]);
-                    using var alg = new Rfc2898DeriveBytes(password, salt, 10000, HashAlgorithmName.SHA256);
-                    if (CryptographicOperations.FixedTimeEquals(key, alg.GetBytes(32))) return true;
-                }
-                catch { }
-            }
-
-            var sha = Sha256(password);
-            return string.Equals(sha, hash, StringComparison.OrdinalIgnoreCase) ||
-                   hash.Contains(sha, StringComparison.OrdinalIgnoreCase) ||
-                   hash == password;
-        }
+        public static bool Verify(string password, string hash) =>
+            string.Equals(Sha256(password), hash, StringComparison.OrdinalIgnoreCase);
     }
 }
