@@ -1,5 +1,4 @@
-// BeeMart POS - Minimal Vanilla JS Helper
-const API_BASE_URL = window.API_BASE_URL || "http://localhost:5000";
+// BeeMart POS - Vanilla JS Helper
 
 // Format Rupiah (contoh: 35000 -> "Rp 35.000")
 function formatRupiah(amount) {
@@ -17,15 +16,5 @@ function startRealtimeClock(clockElementId) {
   }
   update();
   setInterval(update, 1000);
-}
-
-// Alert Bawaan Browser (Native JavaScript Alert)
-function showPopup(message, isError = false, title = null, onClose = null) {
-  if (message) {
-    alert(message);
-  }
-  if (typeof onClose === "function") {
-    onClose();
-  }
 }
 

@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Backend.Data;
 using Backend.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -121,14 +117,6 @@ namespace Backend.Controllers
                 .ToListAsync();
 
             return Ok(products);
-        }
-
-        [HttpGet("{id}")]
-        public async Task<ActionResult<ProductDto>> GetById(string id)
-        {
-            var p = await _db.MsProducts.FirstOrDefaultAsync(x => x.IdProduct == id && x.Stsrc);
-            if (p == null) return NotFound();
-            return Ok(new ProductDto { IdProduct = p.IdProduct, Name = p.Name, Weight = p.Weight, Stock = p.Stock, Price = p.Price, Discount = p.Discount });
         }
     }
 
