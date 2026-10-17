@@ -178,7 +178,7 @@
                 container.style.display = "block";
             }
         } catch (err) {
-            showPopup("Gagal mencari produk. Pastikan server backend aktif.", true);
+            alert("Gagal mencari produk. Pastikan server backend aktif.");
         }
     }
 
@@ -200,7 +200,7 @@
         const qty = parseInt(qtyInput.value, 10);
 
         if (isNaN(qty) || qty <= 0) {
-            showPopup("Jumlah barang harus minimal 1.", true);
+            alert("Jumlah barang harus minimal 1.");
             return;
         }
 
@@ -211,7 +211,7 @@
 
         // Validation rule from spec: "Jika jumlah barang yang diinput melebihi sisa stok, sistem akan menampilkan pesan error: 'Jumlah barang yang dimasukkan melebihi sisa stok.'"
         if (totalRequestedQty > currentlySelectedProduct.stock) {
-            showPopup("Jumlah barang yang dimasukkan melebihi sisa stok.", true);
+            alert("Jumlah barang yang dimasukkan melebihi sisa stok.");
             return;
         }
 
@@ -272,13 +272,13 @@
     // 7. Submit Transaction
     async function submitTransaction() {
         if (cart.length === 0) {
-            showPopup("Keranjang belanja masih kosong! Silakan tambahkan barang terlebih dahulu.", true);
+            alert("Keranjang belanja masih kosong! Silakan tambahkan barang terlebih dahulu.");
             return;
         }
 
         const paymentMethodId = parseInt(document.getElementById("paymentMethodSelect").value, 10);
         if (isNaN(paymentMethodId)) {
-            showPopup("Silakan pilih metode pembayaran.", true);
+            alert("Silakan pilih metode pembayaran.");
             return;
         }
 
@@ -297,7 +297,7 @@
 
             const result = await res.json();
             if (res.ok && result.success) {
-                showPopup("Transaksi berhasil disimpan!", false, "Sukses");
+                alert("Transaksi berhasil disimpan!");
 
                 // Reset page to initial state and update invoice number
                 cart = [];
@@ -311,10 +311,10 @@
                     document.getElementById("invoiceBanner").textContent = "Invoice No: " + result.nextInvoiceNo;
                 }
             } else {
-                showPopup(result.message || "Gagal menyimpan transaksi.", true);
+                alert(result.message || "Gagal menyimpan transaksi.");
             }
         } catch (err) {
-            showPopup("Gagal mengirim transaksi ke server.", true);
+            alert("Gagal mengirim transaksi ke server.");
         }
     }
 </script>

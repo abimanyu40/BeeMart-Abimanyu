@@ -74,7 +74,7 @@
         document.getElementById("btnFilterData").addEventListener("click", function () {
             selectedDate = picker.value;
             if (!selectedDate) {
-                showPopup("Untuk melakukan pencarian data, pengguna wajib memilih tanggal transaksi terlebih dahulu.", true, "Peringatan");
+                alert("Untuk melakukan pencarian data, pengguna wajib memilih tanggal transaksi terlebih dahulu.");
                 return;
             }
             currentPage = 1;

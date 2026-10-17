@@ -19,29 +19,13 @@ function startRealtimeClock(clockElementId) {
   setInterval(update, 1000);
 }
 
-// Popup Alert Modal
+// Alert Bawaan Browser (Native JavaScript Alert)
 function showPopup(message, isError = false, title = null, onClose = null) {
-  let overlay = document.getElementById("beemartPopupOverlay");
-  if (!overlay) {
-    overlay = document.createElement("div");
-    overlay.id = "beemartPopupOverlay";
-    overlay.className = "popup-modal-overlay";
-    overlay.innerHTML = `
-      <div class="popup-modal-card">
-        <div id="popupTitle" class="popup-modal-title"></div>
-        <div id="popupMsg" class="popup-modal-msg"></div>
-        <button id="popupBtn" class="popup-modal-btn">OK</button>
-      </div>`;
-    document.body.appendChild(overlay);
+  if (message) {
+    alert(message);
   }
-  const titleEl = document.getElementById("popupTitle");
-  titleEl.className = "popup-modal-title " + (isError ? "error" : "success");
-  titleEl.textContent = title || (isError ? "Peringatan" : "Informasi");
-  document.getElementById("popupMsg").textContent = message;
-  overlay.classList.add("active");
-
-  document.getElementById("popupBtn").onclick = function () {
-    overlay.classList.remove("active");
-    if (typeof onClose === "function") onClose();
-  };
+  if (typeof onClose === "function") {
+    onClose();
+  }
 }
+

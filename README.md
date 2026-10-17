@@ -172,7 +172,7 @@ BeeMart-Abimanyu/
     │   └── _ViewStart.cshtml           # Default Layout Config
     ├── wwwroot/
     │   ├── css/site.css                # Custom Vanilla CSS Ringkas & Rapi (~80 baris)
-    │   └── js/site.js                  # Helper Realtime Clock, Format Rupiah, Popup Modal (~35 baris)
+    │   └── js/site.js                  # Helper Realtime Clock, Format Rupiah, Alert JS (~30 baris)
     ├── Program.cs                      # Konfigurasi Razor Pages, Session, & HttpClient (~28 baris)
     └── Frontend.csproj                 # Project file Frontend
 ```
