@@ -1,0 +1,49 @@
+@page
+@model Frontend.Pages.Auth.LoginModel
+@{
+    ViewData["Title"] = "Login";
+    ViewData["HideHeaderSession"] = true;
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <h2 class="auth-title">BeeMart Login</h2>
+
+        <form method="post" id="loginForm">
+            <div class="auth-form-group">
+                <label class="auth-label" for="username">Username</label>
+                <input type="text" id="username" name="Username" class="auth-input" value="@Model.Username" required autocomplete="username" />
+            </div>
+
+            <div class="auth-form-group">
+                <label class="auth-label" for="password">Password</label>
+                <input type="password" id="password" name="Password" class="auth-input" required autocomplete="current-password" />
+            </div>
+
+            <div class="auth-form-group">
+                <label class="auth-label" for="role">Role</label>
+                <select id="role" name="Role" class="auth-select">
+                    <option value="Cashier" selected="@(Model.Role == "Cashier" ? "selected" : null)">Kasir</option>
+                    <option value="Admin" selected="@(Model.Role == "Admin" ? "selected" : null)">Admin</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-auth-submit">Login</button>
+        </form>
+
+        <div class="auth-bottom-link">
+            <a href="/Auth/Register">Belum punya akun? Register</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                showPopup("@Model.ErrorMessage", true, "Login Gagal");
+            });
+        </script>
+    }
+}

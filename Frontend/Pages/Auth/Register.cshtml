@@ -1,0 +1,69 @@
+@page
+@model Frontend.Pages.Auth.RegisterModel
+@{
+    ViewData["Title"] = "Register";
+    ViewData["HideHeaderSession"] = true;
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <h2 class="auth-title">Register Akun</h2>
+
+        <form method="post" id="registerForm">
+            <div class="auth-form-group">
+                <label class="auth-label" for="username">Username</label>
+                <input type="text" id="username" name="Username" class="auth-input" value="@Model.Username" required />
+            </div>
+
+            <div class="auth-form-group">
+                <label class="auth-label" for="fullName">Full Name</label>
+                <input type="text" id="fullName" name="FullName" class="auth-input" value="@Model.FullName" required />
+            </div>
+
+            <div class="auth-form-group">
+                <label class="auth-label" for="password">Password</label>
+                <input type="password" id="password" name="Password" class="auth-input" required />
+            </div>
+
+            <div class="auth-form-group">
+                <label class="auth-label" for="rePassword">Re-Password</label>
+                <input type="password" id="rePassword" name="RePassword" class="auth-input" required />
+            </div>
+
+            <div class="auth-form-group">
+                <label class="auth-label" for="role">Role</label>
+                <select id="role" name="Role" class="auth-select">
+                    <option value="Cashier" selected="@(Model.Role == "Cashier" ? "selected" : null)">Kasir</option>
+                    <option value="Admin" selected="@(Model.Role == "Admin" ? "selected" : null)">Admin</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-auth-submit">Daftar</button>
+        </form>
+
+        <div class="auth-bottom-link">
+            <a href="/Auth/Login">Sudah punya akun? Login</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                showPopup("@Model.ErrorMessage", true, "Registrasi Gagal");
+            });
+        </script>
+    }
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                showPopup("@Model.SuccessMessage", false, "Berhasil", function () {
+                    window.location.href = "/Auth/Login";
+                });
+            });
+        </script>
+    }
+}

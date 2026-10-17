@@ -1,0 +1,321 @@
+@page
+@model Frontend.Pages.IndexModel
+@{
+    ViewData["Title"] = "New Transaction";
+    ViewData["HeaderType"] = "Clock";
+}
+
+<div class="pos-card">
+    <!-- Top Tab Navigation -->
+    <div class="tab-navigation">
+        <a href="/Index" class="tab-btn active">New Transaction</a>
+        <a href="/Transaction/History" class="tab-btn inactive">History Transaction</a>
+    </div>
+
+    <!-- Readonly Invoice Banner -->
+    <div class="invoice-banner" id="invoiceBanner">
+        Invoice No: @Model.InvoiceNo
+    </div>
+
+    <!-- Search Section -->
+    <div class="search-input-wrapper">
+        <label class="section-label" for="productSearchInput">Cari Barang (Ketik: Apel / Susu, lalu tekan Enter)</label>
+        <input type="text" id="productSearchInput" class="input-text" placeholder="Ketik nama barang..." autocomplete="off" />
+    </div>
+
+    <!-- Product Search Results Table (Initially hidden) -->
+    <div id="searchResultContainer" style="display: none; margin-bottom: 20px;">
+        <table class="pos-table" id="searchTable">
+            <thead>
+                <tr>
+                    <th>Nama Barang</th>
+                    <th>Berat</th>
+                    <th>Stock</th>
+                    <th>Harga</th>
+                    <th>Diskon</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="searchTableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- Selected Item Dialog Box (Initially hidden) -->
+    <div id="selectedItemContainer" class="selected-item-box" style="display: none;">
+        <div class="selected-item-title" id="selectedItemTitle">Barang Terpilih: -</div>
+        <div class="selected-item-controls">
+            <div>
+                Harga Satuan: <strong id="selectedItemPrice">Rp 0</strong>
+            </div>
+            <div>
+                Sisa Stock: <strong id="selectedItemStock">0</strong>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <label for="selectedItemQty">Qty:</label>
+                <input type="number" id="selectedItemQty" class="qty-input" min="1" value="1" />
+            </div>
+            <button type="button" id="btnAddToCart" class="btn-add-cart">Masukkan ke Keranjang</button>
+        </div>
+    </div>
+
+    <!-- Cart (Daftar Belanjaan) Section -->
+    <h3 class="cart-header-title">Daftar Belanjaan</h3>
+    <table class="pos-table" id="cartTable">
+        <thead>
+            <tr>
+                <th>Nama Barang</th>
+                <th>Harga</th>
+                <th>Diskon</th>
+                <th>Qty</th>
+                <th>Subtotal</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="cartTableBody">
+            <!-- Populated via JavaScript -->
+        </tbody>
+    </table>
+
+    <!-- Checkout Totals & Payment Method -->
+    <div class="checkout-summary-row">
+        <div class="total-price-text" id="grandTotalDisplay">Total: Rp 0</div>
+        <div class="payment-method-row">
+            <label for="paymentMethodSelect">Metode Pembayaran:</label>
+            <select id="paymentMethodSelect" class="payment-select">
+                <!-- Dynamically populated from API -->
+            </select>
+        </div>
+    </div>
+
+    <!-- Submit Transaction Button -->
+    <button type="button" id="btnSubmitTransaction" class="btn-submit-transaction">Submit Transaksi</button>
+</div>
+
+@section Scripts {
+<script>
+    const currentUserId = "@Model.UserId";
+    let currentInvoiceNo = "@Model.InvoiceNo";
+    let cart = [];
+    let currentlySelectedProduct = null;
+
+    document.addEventListener("DOMContentLoaded", function () {
+        loadPaymentMethods();
+
+        // Product search on Enter key
+        const searchInput = document.getElementById("productSearchInput");
+        searchInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                performSearch(searchInput.value.trim());
+            }
+        });
+
+        // Add to Cart button
+        document.getElementById("btnAddToCart").addEventListener("click", function () {
+            addToCart();
+        });
+
+        // Submit Transaction button
+        document.getElementById("btnSubmitTransaction").addEventListener("click", function () {
+            submitTransaction();
+        });
+    });
+
+    // 1. Fetch Payment Methods from API
+    async function loadPaymentMethods() {
+        const select = document.getElementById("paymentMethodSelect");
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/v1/payment-methods`);
+            if (res.ok) {
+                const methods = await res.json();
+                select.innerHTML = "";
+                methods.forEach(m => {
+                    const opt = document.createElement("option");
+                    opt.value = m.idPaymentMethod;
+                    opt.textContent = m.methodName;
+                    select.appendChild(opt);
+                });
+            }
+        } catch (err) {
+            console.error("Gagal memuat metode pembayaran:", err);
+        }
+    }
+
+    // 2. Perform Product Search
+    async function performSearch(query) {
+        const container = document.getElementById("searchResultContainer");
+        const tbody = document.getElementById("searchTableBody");
+        if (!query) {
+            container.style.display = "none";
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/v1/products/search?q=${encodeURIComponent(query)}`);
+            if (res.ok) {
+                const products = await res.json();
+                tbody.innerHTML = "";
+                if (products.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#888;">Tidak ada barang yang ditemukan.</td></tr>`;
+                    container.style.display = "block";
+                    return;
+                }
+
+                products.forEach(p => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td>${p.name}</td>
+                        <td>${p.weight} Kg</td>
+                        <td>${p.stock}</td>
+                        <td>${formatRupiah(p.price)}</td>
+                        <td>${p.discount}%</td>
+                        <td>
+                            <button type="button" class="btn-select" onclick='selectProduct(${JSON.stringify(p)})'>Pilih</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+                container.style.display = "block";
+            }
+        } catch (err) {
+            showPopup("Gagal mencari produk. Pastikan server backend aktif.", true);
+        }
+    }
+
+    // 3. Select Product for Dialog
+    window.selectProduct = function (product) {
+        currentlySelectedProduct = product;
+        document.getElementById("selectedItemTitle").textContent = "Barang Terpilih: " + product.name;
+        document.getElementById("selectedItemPrice").textContent = formatRupiah(product.price);
+        document.getElementById("selectedItemStock").textContent = product.stock;
+        document.getElementById("selectedItemQty").value = 1;
+        document.getElementById("selectedItemContainer").style.display = "block";
+    };
+
+    // 4. Add to Cart with Stock Validation
+    function addToCart() {
+        if (!currentlySelectedProduct) return;
+
+        const qtyInput = document.getElementById("selectedItemQty");
+        const qty = parseInt(qtyInput.value, 10);
+
+        if (isNaN(qty) || qty <= 0) {
+            showPopup("Jumlah barang harus minimal 1.", true);
+            return;
+        }
+
+        // Check if item already in cart
+        const existingItem = cart.find(i => i.idProduct === currentlySelectedProduct.idProduct);
+        const currentQtyInCart = existingItem ? existingItem.qty : 0;
+        const totalRequestedQty = currentQtyInCart + qty;
+
+        // Validation rule from spec: "Jika jumlah barang yang diinput melebihi sisa stok, sistem akan menampilkan pesan error: 'Jumlah barang yang dimasukkan melebihi sisa stok.'"
+        if (totalRequestedQty > currentlySelectedProduct.stock) {
+            showPopup("Jumlah barang yang dimasukkan melebihi sisa stok.", true);
+            return;
+        }
+
+        if (existingItem) {
+            existingItem.qty = totalRequestedQty;
+            const discountedPrice = existingItem.price * (1 - (existingItem.discount / 100));
+            existingItem.subtotal = discountedPrice * existingItem.qty;
+        } else {
+            const discountedPrice = currentlySelectedProduct.price * (1 - (currentlySelectedProduct.discount / 100));
+            cart.push({
+                idProduct: currentlySelectedProduct.idProduct,
+                name: currentlySelectedProduct.name,
+                price: currentlySelectedProduct.price,
+                discount: currentlySelectedProduct.discount,
+                qty: qty,
+                subtotal: discountedPrice * qty,
+                stock: currentlySelectedProduct.stock
+            });
+        }
+
+        // Hide selected item dialog and refresh cart
+        document.getElementById("selectedItemContainer").style.display = "none";
+        currentlySelectedProduct = null;
+        renderCart();
+    }
+
+    // 5. Render Cart
+    function renderCart() {
+        const tbody = document.getElementById("cartTableBody");
+        tbody.innerHTML = "";
+
+        let grandTotal = 0;
+        cart.forEach((item, index) => {
+            grandTotal += item.subtotal;
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${item.name}</td>
+                <td>${formatRupiah(item.price)}</td>
+                <td>${item.discount}%</td>
+                <td>${item.qty}</td>
+                <td>${formatRupiah(item.subtotal)}</td>
+                <td>
+                    <button type="button" class="btn-delete" onclick="removeFromCart(${index})">Hapus</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById("grandTotalDisplay").textContent = "Total: " + formatRupiah(grandTotal);
+    }
+
+    // 6. Remove Item from Cart
+    window.removeFromCart = function (index) {
+        cart.splice(index, 1);
+        renderCart();
+    };
+
+    // 7. Submit Transaction
+    async function submitTransaction() {
+        if (cart.length === 0) {
+            showPopup("Keranjang belanja masih kosong! Silakan tambahkan barang terlebih dahulu.", true);
+            return;
+        }
+
+        const paymentMethodId = parseInt(document.getElementById("paymentMethodSelect").value, 10);
+        if (isNaN(paymentMethodId)) {
+            showPopup("Silakan pilih metode pembayaran.", true);
+            return;
+        }
+
+        const payload = {
+            idUser: currentUserId,
+            idPaymentMethod: paymentMethodId,
+            items: cart.map(i => ({ idProduct: i.idProduct, qty: i.qty }))
+        };
+
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/v1/transactions`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await res.json();
+            if (res.ok && result.success) {
+                showPopup("Transaksi berhasil disimpan!", false, "Sukses");
+
+                // Reset page to initial state and update invoice number
+                cart = [];
+                renderCart();
+                document.getElementById("productSearchInput").value = "";
+                document.getElementById("searchResultContainer").style.display = "none";
+                document.getElementById("selectedItemContainer").style.display = "none";
+
+                if (result.nextInvoiceNo) {
+                    currentInvoiceNo = result.nextInvoiceNo;
+                    document.getElementById("invoiceBanner").textContent = "Invoice No: " + result.nextInvoiceNo;
+                }
+            } else {
+                showPopup(result.message || "Gagal menyimpan transaksi.", true);
+            }
+        } catch (err) {
+            showPopup("Gagal mengirim transaksi ke server.", true);
+        }
+    }
+</script>
+}
