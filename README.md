@@ -1,10 +1,10 @@
-# 🛒 BeeMart - Integrated Point of Sale (POS) Web Application
+# BeeMart - Integrated Point of Sale (POS) Web Application
 > **.NET C# IT BOOTCAMP TEST 2026/2027**  
 > *Sistem Kasir Terintegrasi Modern, Rapi, dan Mudah Dipahami (Separation of Concerns).*
 
 ---
 
-## ⚡ Panduan Cepat 1-Klik (Quick Start)
+## Panduan Cepat 1-Klik (Quick Start)
 
 Untuk kemudahan pengujian dan review tanpa repot membuka banyak terminal atau konfigurasi rumit:
 
@@ -14,7 +14,7 @@ Cukup **klik dua kali** file berikut di Windows Explorer, atau jalankan via term
 run.cmd
 ```
 
-> 🌟 **Apa yang terjadi secara otomatis:**
+> **Apa yang terjadi secara otomatis:**
 > 1. Server **Backend API** aktif di: `http://localhost:5000` (menggunakan database SQLite bawaan tanpa setup eksternal).
 > 2. WebClient **Frontend** aktif di: `http://localhost:5001`.
 > 3. Browser default Anda otomatis terbuka ke halaman aplikasi!
@@ -35,7 +35,7 @@ Hasil: `[PASS] RESULTS: 12 of 12 TESTS PASSED!`
 
 ---
 
-## 🔑 Akun Default untuk Login
+## Akun Default untuk Login
 
 Semua akun di bawah ini telah di-hash dengan standar SHA-256 dan siap langsung digunakan:
 
@@ -50,7 +50,7 @@ Semua akun di bawah ini telah di-hash dengan standar SHA-256 dan siap langsung d
 
 ---
 
-## 🗺️ Arsitektur & Cara Kerja Sistem (Architecture Overview)
+## Arsitektur & Cara Kerja Sistem (Architecture Overview)
 
 Proyek ini dibangun dengan prinsip **Separation of Concerns (SoC)** yang memisahkan Frontend dan Backend secara bersih:
 
@@ -84,7 +84,7 @@ Proyek ini dibangun dengan prinsip **Separation of Concerns (SoC)** yang memisah
 
 ---
 
-## 🔄 Alur Fitur Utama (Feature Flows)
+## Alur Fitur Utama (Feature Flows)
 
 ### 1. Autentikasi Pengguna (Login & Register)
 - **Halaman Login (`/Auth/Login`)**:
@@ -135,7 +135,7 @@ Proyek ini dibangun dengan prinsip **Separation of Concerns (SoC)** yang memisah
 
 ---
 
-## 📂 Struktur Direktori Proyek (Project Structure)
+## Struktur Direktori Proyek (Project Structure)
 
 ```text
 BeeMart-Abimanyu/
@@ -170,16 +170,16 @@ BeeMart-Abimanyu/
     │   ├── Shared/_Layout.cshtml       # Master Layout (Header, Live Clock, Info Sesi)
     │   ├── _ViewImports.cshtml         # Global Razor Imports
     │   └── _ViewStart.cshtml           # Default Layout Config
-    ├── wwwroot/
+    ├── Assets/
     │   ├── css/site.css                # Custom Vanilla CSS Ringkas & Rapi (~80 baris)
     │   └── js/site.js                  # Helper Realtime Clock, Format Rupiah, Alert JS (~30 baris)
-    ├── Program.cs                      # Konfigurasi Razor Pages, Session, & HttpClient (~28 baris)
+    ├── Program.cs                      # Konfigurasi Razor Pages, Session, & HttpClient (~30 baris)
     └── Frontend.csproj                 # Project file Frontend
 ```
 
 ---
 
-## ✅ Matriks Pemenuhan 12 Kriteria Penerimaan (Acceptance Criteria)
+## Matriks Pemenuhan 12 Kriteria Penerimaan (Acceptance Criteria)
 
 Semua kriteria spesifikasi telah diverifikasi dan dapat diuji secara otomatis via `test.cmd`:
 
@@ -200,7 +200,7 @@ Semua kriteria spesifikasi telah diverifikasi dan dapat diuji secara otomatis vi
 
 ---
 
-## 🖥️ Menjalankan via Visual Studio 2022 (Alternatif)
+## Menjalankan via Visual Studio 2022 (Alternatif)
 
 1. Buka file **`BeeMart.sln`** dengan Visual Studio 2022.
 2. Atur **Multiple Startup Projects**:

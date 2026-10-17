@@ -1,4 +1,8 @@
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    WebRootPath = "Assets"
+});
 
 // 1. Daftarkan Razor Pages & In-Memory Session
 builder.Services.AddRazorPages();
