@@ -11,5 +11,11 @@ namespace Frontend.Pages.Auth
             HttpContext.Session.Clear();
             return RedirectToPage("/Auth/Login");
         }
+
+        public IActionResult OnPost()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToPage("/Auth/Login");
+        }
     }
 }

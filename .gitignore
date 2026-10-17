@@ -14,4 +14,7 @@ obj/
 
 ## Temporary & caches
 .dotnet_home/
+.dotnet/
+*.db-shm
+*.db-wal
 *.log
