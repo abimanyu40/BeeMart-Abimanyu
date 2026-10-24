@@ -1,0 +1,33 @@
+CARA MENJALANKAN APLIKASI BEEMART POS (.NET 8)
+==============================================
+
+1. JALANKAN VIA 2 TERMINAL (VS CODE / CMD / POWERSHELL)
+-------------------------------------------------------
+Terminal 1 (Backend API):
+dotnet run --project Backend
+
+Terminal 2 (Frontend UI):
+dotnet run --project Frontend
+
+Lalu buka di browser:
+http://localhost:5001
+
+
+2. JALANKAN 1-BARIS VIA POWERSHELL (OTOMATIS BUKA BROWSER)
+----------------------------------------------------------
+Start-Process dotnet "run --project Backend"; Start-Process dotnet "run --project Frontend"; Start-Process "http://localhost:5001"
+
+
+3. JALANKAN VIA VISUAL STUDIO 2022
+----------------------------------
+1. Buka file BeeMart.sln
+2. Klik kanan pada Solution 'BeeMart' -> Properties -> Startup Project
+3. Pilih "Multiple startup projects", ubah Action pada Backend dan Frontend menjadi "Start"
+4. Tekan F5
+
+
+AKUN LOGIN DEFAULT
+------------------
+- Kasir : steven | Password: password123 | Role: Kasir
+- Admin : admin  | Password: password123 | Role: Admin
+

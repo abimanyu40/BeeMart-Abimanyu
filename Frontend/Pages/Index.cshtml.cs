@@ -7,39 +7,27 @@ namespace Frontend.Pages
     public class IndexModel : PageModel
     {
         private readonly IHttpClientFactory _clientFactory;
-
-        public IndexModel(IHttpClientFactory clientFactory)
-        {
-            _clientFactory = clientFactory;
-        }
+        public IndexModel(IHttpClientFactory clientFactory) => _clientFactory = clientFactory;
 
         public string UserId { get; set; } = string.Empty;
-        public string Username { get; set; } = string.Empty;
-        public string Role { get; set; } = string.Empty;
         public string InvoiceNo { get; set; } = string.Empty;
 
         public async Task<IActionResult> OnGetAsync()
         {
-            Username = HttpContext.Session.GetString("Username") ?? string.Empty;
-            UserId = HttpContext.Session.GetString("UserId") ?? string.Empty;
-            Role = HttpContext.Session.GetString("Role") ?? string.Empty;
-
-            // If not logged in, redirect to Login
-            if (string.IsNullOrEmpty(Username))
-            {
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("Username")))
                 return RedirectToPage("/Auth/Login");
-            }
 
-            // Fetch next invoice number
+            UserId = HttpContext.Session.GetString("UserId") ?? string.Empty;
+
             try
             {
                 var client = _clientFactory.CreateClient("BackendApi");
                 var invoiceResult = await client.GetFromJsonAsync<InvoiceResponse>($"/api/v1/transactions/next-invoice?userId={UserId}");
-                InvoiceNo = invoiceResult?.InvoiceNo ?? $"{UserId}{System.DateTime.Now:ddMMyy}001";
+                InvoiceNo = invoiceResult?.InvoiceNo ?? $"{UserId}{DateTime.Now:ddMMyy}001";
             }
             catch
             {
-                InvoiceNo = $"{UserId}{System.DateTime.Now:ddMMyy}001";
+                InvoiceNo = $"{UserId}{DateTime.Now:ddMMyy}001";
             }
 
             return Page();

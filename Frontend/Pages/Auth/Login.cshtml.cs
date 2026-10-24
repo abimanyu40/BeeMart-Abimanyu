@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -8,33 +7,24 @@ namespace Frontend.Pages.Auth
     public class LoginModel : PageModel
     {
         private readonly IHttpClientFactory _clientFactory;
+        public LoginModel(IHttpClientFactory clientFactory) => _clientFactory = clientFactory;
 
-        public LoginModel(IHttpClientFactory clientFactory)
-        {
-            _clientFactory = clientFactory;
-        }
-
-        [BindProperty]
-        [Required(ErrorMessage = "Username wajib diisi.")]
-        public string Username { get; set; } = string.Empty;
-
-        [BindProperty]
-        [Required(ErrorMessage = "Password wajib diisi.")]
-        public string Password { get; set; } = string.Empty;
-
-        [BindProperty]
-        public string Role { get; set; } = "Cashier";
-
+        [BindProperty] public string Username { get; set; } = string.Empty;
+        [BindProperty] public string Password { get; set; } = string.Empty;
+        [BindProperty] public string Role { get; set; } = "Cashier";
         public string? ErrorMessage { get; set; }
 
         public IActionResult OnGet()
         {
-            // If already logged in, redirect to POS
             if (!string.IsNullOrEmpty(HttpContext.Session.GetString("Username")))
-            {
                 return RedirectToPage("/Index");
-            }
             return Page();
+        }
+
+        public IActionResult OnGetLogout()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToPage("/Auth/Login");
         }
 
         public async Task<IActionResult> OnPostAsync()
@@ -51,20 +41,18 @@ namespace Frontend.Pages.Auth
                 var response = await client.PostAsJsonAsync("/api/v1/auth/login", new
                 {
                     Username = Username.Trim(),
-                    Password = Password,
-                    Role = Role
+                    Password,
+                    Role
                 });
 
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<LoginResult>();
-                    if (result != null && result.Success && result.User != null)
+                    if (result is { Success: true, User: not null })
                     {
                         HttpContext.Session.SetString("UserId", result.User.IdUser);
                         HttpContext.Session.SetString("Username", result.User.Username);
-                        HttpContext.Session.SetString("FullName", result.User.FullName);
                         HttpContext.Session.SetString("Role", result.User.Role);
-
                         return RedirectToPage("/Index");
                     }
                 }
@@ -73,7 +61,7 @@ namespace Frontend.Pages.Auth
             }
             catch
             {
-                ErrorMessage = "Gagal terhubung ke Backend API. Pastikan server backend berjalan.";
+                ErrorMessage = "Gagal terhubung ke Backend API.";
             }
 
             return Page();
@@ -82,7 +70,6 @@ namespace Frontend.Pages.Auth
         public class LoginResult
         {
             public bool Success { get; set; }
-            public string Message { get; set; } = string.Empty;
             public UserInfo? User { get; set; }
         }
 
@@ -90,7 +77,6 @@ namespace Frontend.Pages.Auth
         {
             public string IdUser { get; set; } = string.Empty;
             public string Username { get; set; } = string.Empty;
-            public string FullName { get; set; } = string.Empty;
             public string Role { get; set; } = string.Empty;
         }
     }

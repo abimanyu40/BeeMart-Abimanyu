@@ -4,10 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Data
 {
-    public class BeeMartDbContext : DbContext
+    public class BeeMartDbContext(DbContextOptions<BeeMartDbContext> options) : DbContext(options)
     {
-        public BeeMartDbContext(DbContextOptions<BeeMartDbContext> options) : base(options) { }
-
         public DbSet<LtPaymentMethod> LtPaymentMethods => Set<LtPaymentMethod>();
         public DbSet<MsUser> MsUsers => Set<MsUser>();
         public DbSet<MsProduct> MsProducts => Set<MsProduct>();
@@ -16,35 +14,10 @@ namespace Backend.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            base.OnModelCreating(modelBuilder);
-
-            // Relasi Transaksi -> User
-            modelBuilder.Entity<TrTransaction>()
-                .HasOne(t => t.User)
-                .WithMany()
-                .HasForeignKey(t => t.IdUser)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            // Relasi Transaksi -> Metode Pembayaran
-            modelBuilder.Entity<TrTransaction>()
-                .HasOne(t => t.PaymentMethod)
-                .WithMany()
-                .HasForeignKey(t => t.IdPaymentMethod)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            // Relasi Transaksi -> Detail Keranjang
-            modelBuilder.Entity<TrTransaction>()
-                .HasMany(t => t.Details)
-                .WithOne(d => d.Transaction)
-                .HasForeignKey(d => d.IdTransaction)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            // Relasi Detail -> Produk
-            modelBuilder.Entity<TrTransactionDetail>()
-                .HasOne(d => d.Product)
-                .WithMany()
-                .HasForeignKey(d => d.IdProduct)
-                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<TrTransaction>().HasOne(t => t.User).WithMany().HasForeignKey(t => t.IdUser).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<TrTransaction>().HasOne(t => t.PaymentMethod).WithMany().HasForeignKey(t => t.IdPaymentMethod).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<TrTransaction>().HasMany(t => t.Details).WithOne(d => d.Transaction).HasForeignKey(d => d.IdTransaction).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<TrTransactionDetail>().HasOne(d => d.Product).WithMany().HasForeignKey(d => d.IdProduct).OnDelete(DeleteBehavior.Restrict);
         }
     }
 
@@ -54,7 +27,6 @@ namespace Backend.Data
         {
             context.Database.EnsureCreated();
 
-            // 1. Seed Metode Pembayaran
             if (!context.LtPaymentMethods.Any())
             {
                 context.LtPaymentMethods.AddRange(
@@ -65,7 +37,6 @@ namespace Backend.Data
                 context.SaveChanges();
             }
 
-            // 2. Seed Master User (Password: password123 di-hash SHA-256)
             if (!context.MsUsers.Any())
             {
                 var hash = SimpleHash.Sha256("password123");
@@ -80,7 +51,6 @@ namespace Backend.Data
                 context.SaveChanges();
             }
 
-            // 3. Seed Produk
             if (!context.MsProducts.Any())
             {
                 var products = new List<MsProduct>
@@ -91,37 +61,24 @@ namespace Backend.Data
                     new() { Name = "Susu UHT Full Cream", Weight = 1.0m, Stock = 40, Price = 18000, Discount = 0 }
                 };
 
-                // Coba baca produk tambahan dari file SQL jika ada
-                var candidates = new[] {
-                    "QUERY CREATE TABLE N INSERT DATA.sql",
-                    "../QUERY CREATE TABLE N INSERT DATA.sql",
-                    "../../QUERY CREATE TABLE N INSERT DATA.sql"
-                };
-                foreach (var path in candidates)
+                var sqlPath = new[] { "QUERY CREATE TABLE N INSERT DATA.sql", "../QUERY CREATE TABLE N INSERT DATA.sql" }.FirstOrDefault(File.Exists);
+                if (sqlPath != null)
                 {
-                    if (File.Exists(path))
+                    var rx = new Regex(@"\(NEWID\(\),\s*'([^']+)',\s*([0-9\.]+),\s*([0-9\.]+),\s*([0-9\.]+),\s*([0-9\.]+)");
+                    foreach (var line in File.ReadLines(sqlPath))
                     {
-                        try
+                        var m = rx.Match(line);
+                        if (m.Success && !products.Any(p => p.Name.Equals(m.Groups[1].Value.Trim(), StringComparison.OrdinalIgnoreCase)))
                         {
-                            var rx = new Regex(@"\(NEWID\(\),\s*'([^']+)',\s*([0-9\.]+),\s*([0-9\.]+),\s*([0-9\.]+),\s*([0-9\.]+)");
-                            foreach (var line in File.ReadLines(path))
+                            products.Add(new MsProduct
                             {
-                                var m = rx.Match(line);
-                                if (m.Success && !products.Any(p => p.Name.Equals(m.Groups[1].Value.Trim(), StringComparison.OrdinalIgnoreCase)))
-                                {
-                                    products.Add(new MsProduct
-                                    {
-                                        Name = m.Groups[1].Value.Trim(),
-                                        Weight = decimal.Parse(m.Groups[2].Value),
-                                        Stock = int.Parse(m.Groups[3].Value),
-                                        Price = decimal.Parse(m.Groups[4].Value),
-                                        Discount = decimal.Parse(m.Groups[5].Value)
-                                    });
-                                }
-                            }
+                                Name = m.Groups[1].Value.Trim(),
+                                Weight = decimal.Parse(m.Groups[2].Value),
+                                Stock = int.Parse(m.Groups[3].Value),
+                                Price = decimal.Parse(m.Groups[4].Value),
+                                Discount = decimal.Parse(m.Groups[5].Value)
+                            });
                         }
-                        catch { }
-                        break;
                     }
                 }
 
@@ -129,7 +86,6 @@ namespace Backend.Data
                 context.SaveChanges();
             }
 
-            // 4. Seed Riwayat Transaksi (Sesuai Mockup Ujian tanggal 2026-09-03)
             if (!context.TrTransactions.Any())
             {
                 var cashId = context.LtPaymentMethods.FirstOrDefault(p => p.MethodName == "Cash")?.IdPaymentMethod ?? 1;
@@ -162,28 +118,11 @@ namespace Backend.Data
                     ("76985030926021", "2026-09-03 15:30", "76985", 2, cashId, 35000m)
                 };
 
-                foreach (var row in rawRows)
+                foreach (var (inv, dt, uid, qty, pmId, total) in rawRows)
                 {
                     var trId = Guid.NewGuid().ToString();
-                    context.TrTransactions.Add(new TrTransaction
-                    {
-                        IdTransaction = trId,
-                        InvoiceNo = row.Item1,
-                        TransactionDate = DateTime.Parse(row.Item2),
-                        IdUser = row.Item3,
-                        IdPaymentMethod = row.Item5,
-                        TotalPrice = row.Item6
-                    });
-
-                    context.TrTransactionDetails.Add(new TrTransactionDetail
-                    {
-                        IdTransaction = trId,
-                        IdProduct = sampleProduct.IdProduct,
-                        Qty = row.Item4,
-                        Price = row.Item6 / (row.Item4 > 0 ? row.Item4 : 1),
-                        Discount = 0,
-                        SubTotal = row.Item6
-                    });
+                    context.TrTransactions.Add(new TrTransaction { IdTransaction = trId, InvoiceNo = inv, TransactionDate = DateTime.Parse(dt), IdUser = uid, IdPaymentMethod = pmId, TotalPrice = total });
+                    context.TrTransactionDetails.Add(new TrTransactionDetail { IdTransaction = trId, IdProduct = sampleProduct.IdProduct, Qty = qty, Price = total / qty, SubTotal = total });
                 }
                 context.SaveChanges();
             }

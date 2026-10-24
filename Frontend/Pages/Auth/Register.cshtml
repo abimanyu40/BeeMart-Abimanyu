@@ -2,7 +2,6 @@
 @model Frontend.Pages.Auth.RegisterModel
 @{
     ViewData["Title"] = "Register";
-    ViewData["HideHeaderSession"] = true;
 }
 
 <div class="auth-wrapper">
@@ -50,19 +49,10 @@
 @section Scripts {
     @if (!string.IsNullOrEmpty(Model.ErrorMessage))
     {
-        <script>
-            document.addEventListener("DOMContentLoaded", function () {
-                alert("@Model.ErrorMessage");
-            });
-        </script>
+        <script>alert("@Model.ErrorMessage");</script>
     }
     @if (!string.IsNullOrEmpty(Model.SuccessMessage))
     {
-        <script>
-            document.addEventListener("DOMContentLoaded", function () {
-                alert("@Model.SuccessMessage");
-                window.location.href = "/Auth/Login";
-            });
-        </script>
+        <script>alert("@Model.SuccessMessage"); window.location.href = "/Auth/Login";</script>
     }
 }

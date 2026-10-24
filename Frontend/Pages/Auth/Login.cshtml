@@ -2,7 +2,6 @@
 @model Frontend.Pages.Auth.LoginModel
 @{
     ViewData["Title"] = "Login";
-    ViewData["HideHeaderSession"] = true;
 }
 
 <div class="auth-wrapper">
@@ -12,12 +11,12 @@
         <form method="post" id="loginForm">
             <div class="auth-form-group">
                 <label class="auth-label" for="username">Username</label>
-                <input type="text" id="username" name="Username" class="auth-input" value="@Model.Username" required autocomplete="username" />
+                <input type="text" id="username" name="Username" class="auth-input" value="@Model.Username" required />
             </div>
 
             <div class="auth-form-group">
                 <label class="auth-label" for="password">Password</label>
-                <input type="password" id="password" name="Password" class="auth-input" required autocomplete="current-password" />
+                <input type="password" id="password" name="Password" class="auth-input" required />
             </div>
 
             <div class="auth-form-group">
@@ -40,10 +39,6 @@
 @section Scripts {
     @if (!string.IsNullOrEmpty(Model.ErrorMessage))
     {
-        <script>
-            document.addEventListener("DOMContentLoaded", function () {
-                alert("@Model.ErrorMessage");
-            });
-        </script>
+        <script>alert("@Model.ErrorMessage");</script>
     }
 }

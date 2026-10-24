@@ -7,13 +7,11 @@
 }
 
 <div class="pos-card">
-    <!-- Top Tab Navigation -->
     <div class="tab-navigation">
         <a href="/Index" class="tab-btn inactive">New Transaction</a>
         <a href="/Transaction/History" class="tab-btn active">History Transaction</a>
     </div>
 
-    <!-- Subtitle according to Role -->
     <div class="history-subtitle">
         @if (isAdmin)
         {
@@ -25,14 +23,12 @@
         }
     </div>
 
-    <!-- Filter Bar: Date Picker & Cari Data Button -->
     <div class="filter-bar">
         <label for="transactionDatePicker">Pilih Tanggal:</label>
         <input type="date" id="transactionDatePicker" class="date-picker-input" />
         <button type="button" id="btnFilterData" class="btn-filter">Cari Data</button>
     </div>
 
-    <!-- History Table -->
     <table class="pos-table" id="historyTable">
         <thead>
             <tr>
@@ -53,7 +49,6 @@
         </tbody>
     </table>
 
-    <!-- Pagination Controls -->
     <div class="pagination-container" id="paginationControls"></div>
 </div>
 
@@ -61,51 +56,27 @@
 <script>
     const currentUserId = "@Model.UserId";
     const userRole = "@Model.Role";
-    let currentPage = 1;
     let selectedDate = "";
 
-    document.addEventListener("DOMContentLoaded", function () {
-        // Set default date picker to today or 2026-09-04
-        const picker = document.getElementById("transactionDatePicker");
-        // We can pre-fill today or leave it selectable
-        const todayStr = new Date().toISOString().split("T")[0];
-        picker.value = todayStr;
-
-        document.getElementById("btnFilterData").addEventListener("click", function () {
-            selectedDate = picker.value;
-            if (!selectedDate) {
-                alert("Untuk melakukan pencarian data, pengguna wajib memilih tanggal transaksi terlebih dahulu.");
-                return;
-            }
-            currentPage = 1;
-            loadHistoryData(selectedDate, currentPage);
-        });
-
-        // Trigger initial search with default date
-        if (picker.value) {
-            selectedDate = picker.value;
-            loadHistoryData(selectedDate, 1);
+    document.getElementById("btnFilterData").addEventListener("click", function () {
+        selectedDate = document.getElementById("transactionDatePicker").value;
+        if (!selectedDate) {
+            alert("Untuk melakukan pencarian data, pengguna wajib memilih tanggal transaksi terlebih dahulu.");
+            return;
         }
+        loadHistoryData(selectedDate, 1);
     });
 
     async function loadHistoryData(dateStr, page) {
         const tbody = document.getElementById("historyTableBody");
         const pagination = document.getElementById("paginationControls");
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #555;">Memuat data transaksi...</td></tr>`;
 
         try {
             const url = `${API_BASE_URL}/api/v1/transactions/history?date=${encodeURIComponent(dateStr)}&page=${page}&pageSize=20&userId=${encodeURIComponent(currentUserId)}&role=${encodeURIComponent(userRole)}`;
             const res = await fetch(url);
-
-            if (!res.ok) {
-                const errText = await res.text();
-                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #d32f2f;">${errText || "Gagal memuat data."}</td></tr>`;
-                pagination.innerHTML = "";
-                return;
-            }
-
             const data = await res.json();
-            if (!data.items || data.items.length === 0) {
+
+            if (!res.ok || !data.items || data.items.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #888; padding: 20px;">Tidak ada transaksi pada tanggal ${dateStr}.</td></tr>`;
                 pagination.innerHTML = "";
                 return;
@@ -113,51 +84,33 @@
 
             tbody.innerHTML = "";
             data.items.forEach(item => {
-                const tr = document.createElement("tr");
-
-                // Format Tanggal & Jam (YYYY-MM-DD HH:mm)
                 const d = new Date(item.transactionDate);
-                const year = d.getFullYear();
-                const month = String(d.getMonth() + 1).padStart(2, '0');
-                const day = String(d.getDate()).padStart(2, '0');
-                const hours = String(d.getHours()).padStart(2, '0');
-                const mins = String(d.getMinutes()).padStart(2, '0');
-                const formattedDate = `${year}-${month}-${day} ${hours}:${mins}`;
-
-                tr.innerHTML = `
-                    <td>${item.invoiceNo}</td>
-                    <td>${formattedDate}</td>
-                    <td>${item.cashier}</td>
-                    <td>${item.jmlItem}</td>
-                    <td>${item.pembayaran}</td>
-                    <td>${formatRupiah(item.totalPrice)}</td>
-                `;
-                tbody.appendChild(tr);
+                const formattedDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.invoiceNo}</td>
+                        <td>${formattedDate}</td>
+                        <td>${item.cashier}</td>
+                        <td>${item.jmlItem}</td>
+                        <td>${item.pembayaran}</td>
+                        <td>${formatRupiah(item.totalPrice)}</td>
+                    </tr>`;
             });
 
-            // Render Pagination (max 20 per page)
-            renderPagination(data.page, data.totalPages);
-        } catch (err) {
+            pagination.innerHTML = "";
+            if (data.totalPages > 1) {
+                for (let i = 1; i <= data.totalPages; i++) {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "page-btn" + (i === data.page ? " active" : "");
+                    btn.textContent = i;
+                    btn.onclick = () => loadHistoryData(selectedDate, i);
+                    pagination.appendChild(btn);
+                }
+            }
+        } catch {
             tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #d32f2f;">Gagal terhubung ke Backend API.</td></tr>`;
             pagination.innerHTML = "";
-        }
-    }
-
-    function renderPagination(page, totalPages) {
-        const pagination = document.getElementById("paginationControls");
-        pagination.innerHTML = "";
-        if (totalPages <= 1) return;
-
-        for (let i = 1; i <= totalPages; i++) {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "page-btn" + (i === page ? " active" : "");
-            btn.textContent = i;
-            btn.onclick = function () {
-                currentPage = i;
-                loadHistoryData(selectedDate, currentPage);
-            };
-            pagination.appendChild(btn);
         }
     }
 </script>

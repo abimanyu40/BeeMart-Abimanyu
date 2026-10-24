@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -8,44 +7,21 @@ namespace Frontend.Pages.Auth
     public class RegisterModel : PageModel
     {
         private readonly IHttpClientFactory _clientFactory;
+        public RegisterModel(IHttpClientFactory clientFactory) => _clientFactory = clientFactory;
 
-        public RegisterModel(IHttpClientFactory clientFactory)
-        {
-            _clientFactory = clientFactory;
-        }
-
-        [BindProperty]
-        [Required(ErrorMessage = "Username wajib diisi.")]
-        public string Username { get; set; } = string.Empty;
-
-        [BindProperty]
-        [Required(ErrorMessage = "Full Name wajib diisi.")]
-        public string FullName { get; set; } = string.Empty;
-
-        [BindProperty]
-        [Required(ErrorMessage = "Password wajib diisi.")]
-        public string Password { get; set; } = string.Empty;
-
-        [BindProperty]
-        [Required(ErrorMessage = "Re-Password wajib diisi.")]
-        public string RePassword { get; set; } = string.Empty;
-
-        [BindProperty]
-        public string Role { get; set; } = "Cashier";
+        [BindProperty] public string Username { get; set; } = string.Empty;
+        [BindProperty] public string FullName { get; set; } = string.Empty;
+        [BindProperty] public string Password { get; set; } = string.Empty;
+        [BindProperty] public string RePassword { get; set; } = string.Empty;
+        [BindProperty] public string Role { get; set; } = "Cashier";
 
         public string? ErrorMessage { get; set; }
         public string? SuccessMessage { get; set; }
 
-        public void OnGet()
-        {
-        }
-
         public async Task<IActionResult> OnPostAsync()
         {
-            if (string.IsNullOrWhiteSpace(Username) ||
-                string.IsNullOrWhiteSpace(FullName) ||
-                string.IsNullOrWhiteSpace(Password) ||
-                string.IsNullOrWhiteSpace(RePassword))
+            if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(FullName) ||
+                string.IsNullOrWhiteSpace(Password) || string.IsNullOrWhiteSpace(RePassword))
             {
                 ErrorMessage = "Username, Full Name, Password & Re-Password harus diisi";
                 return Page();
@@ -64,13 +40,13 @@ namespace Frontend.Pages.Auth
                 {
                     Username = Username.Trim(),
                     FullName = FullName.Trim(),
-                    Password = Password,
-                    RePassword = RePassword,
-                    Role = Role
+                    Password,
+                    RePassword,
+                    Role
                 });
 
                 var result = await response.Content.ReadFromJsonAsync<RegisterApiResult>();
-                if (response.IsSuccessStatusCode && result != null && result.Success)
+                if (response.IsSuccessStatusCode && result is { Success: true })
                 {
                     SuccessMessage = "Registrasi akun berhasil! Silakan login.";
                     return Page();
@@ -80,7 +56,7 @@ namespace Frontend.Pages.Auth
             }
             catch
             {
-                ErrorMessage = "Gagal terhubung ke Backend API. Pastikan server backend berjalan.";
+                ErrorMessage = "Gagal terhubung ke Backend API.";
             }
 
             return Page();

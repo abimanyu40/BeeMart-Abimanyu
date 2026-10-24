@@ -4,7 +4,6 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     WebRootPath = "Assets"
 });
 
-// 1. Daftarkan Razor Pages & In-Memory Session
 builder.Services.AddRazorPages();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(opt => {
@@ -13,7 +12,6 @@ builder.Services.AddSession(opt => {
     opt.Cookie.IsEssential = true;
 });
 
-// 2. Daftarkan HttpClient untuk memanggil Backend REST API (:5000)
 builder.Services.AddHttpClient("BackendApi", client => {
     client.BaseAddress = new Uri(builder.Configuration["BackendApiUrl"] ?? "http://localhost:5000");
 });
@@ -21,7 +19,6 @@ builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 
-// 3. Pipeline Middleware
 app.UseStaticFiles();
 app.UseRouting();
 app.UseSession();

@@ -6,7 +6,6 @@
     var role = httpContext?.Session.GetString("Role");
     var isLoggedIn = !string.IsNullOrEmpty(username);
     var headerType = (ViewData["HeaderType"] as string) ?? "Clock";
-    var hideHeaderSession = (ViewData["HideHeaderSession"] as bool?) ?? false;
 }
 <!DOCTYPE html>
 <html lang="id">
@@ -14,31 +13,23 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - BeeMart POS</title>
-    <!-- Custom Vanilla CSS (Strictly Zero Bootstrap) -->
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    @if (!hideHeaderSession)
+    @if (isLoggedIn)
     {
         <header class="top-navbar">
             <a href="/Index" class="brand-logo">BeeMart</a>
             <div class="nav-user-section">
-                @if (isLoggedIn)
+                @if (headerType == "Clock")
                 {
-                    @if (headerType == "Clock")
-                    {
-                        <span class="nav-session-info">
-                            <span id="realtimeClockDisplay"></span> | Kasir: @username
-                        </span>
-                    }
-                    else
-                    {
-                        <span class="nav-session-info">
-                            Role: <span class="nav-role-badge">@role</span> | Login: @username
-                        </span>
-                    }
-                    <a href="/Auth/Logout" class="btn-logout">Logout</a>
+                    <span class="nav-session-info"><span id="realtimeClockDisplay"></span> | Kasir: @username</span>
                 }
+                else
+                {
+                    <span class="nav-session-info">Role: <span class="nav-role-badge">@role</span> | Login: @username</span>
+                }
+                <a href="/Auth/Login?handler=Logout" class="btn-logout">Logout</a>
             </div>
         </header>
     }
@@ -53,9 +44,7 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
     @if (isLoggedIn && headerType == "Clock")
     {
-        <script>
-            startRealtimeClock("realtimeClockDisplay");
-        </script>
+        <script>startRealtimeClock("realtimeClockDisplay");</script>
     }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
