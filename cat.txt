@@ -1,0 +1,5 @@
+BeeMartDb
+.\SQLEXPRESS
+dotnet run --project Backend
+dotnet run --project Frontend
+http://localhost:5001

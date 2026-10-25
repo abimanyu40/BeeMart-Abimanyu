@@ -26,22 +26,12 @@ namespace Backend.Data
         {
             context.Database.EnsureCreated();
 
-            if (!context.LtPaymentMethods.Any())
-            {
-                context.LtPaymentMethods.AddRange(
-                    new LtPaymentMethod { MethodName = "Cash" },
-                    new LtPaymentMethod { MethodName = "Debit" },
-                    new LtPaymentMethod { MethodName = "Credit" }
-                );
-                context.SaveChanges();
-            }
-
             if (!context.MsUsers.Any())
             {
                 var hash = SimpleHash.Sha256("password123");
                 context.MsUsers.AddRange(
                     new MsUser { IdUser = "00001", Username = "admin", FullName = "Administrator", PasswordHash = hash, Role = "Admin" },
-                    new MsUser { IdUser = "76985", Username = "steven", FullName = "Steven Ciputra", PasswordHash = hash, Role = "Cashier" },
+                    new MsUser { IdUser = "76985", Username = "steven", FullName = "Steven", PasswordHash = hash, Role = "Cashier" },
                     new MsUser { IdUser = "66859", Username = "gabri", FullName = "Gabri", PasswordHash = hash, Role = "Cashier" },
                     new MsUser { IdUser = "55794", Username = "mona", FullName = "Mona", PasswordHash = hash, Role = "Cashier" },
                     new MsUser { IdUser = "78886", Username = "felix", FullName = "Felix", PasswordHash = hash, Role = "Cashier" },
@@ -50,24 +40,7 @@ namespace Backend.Data
                 context.SaveChanges();
             }
 
-            if (!context.MsProducts.Any())
-            {
-                context.MsProducts.AddRange(
-                    new MsProduct { Name = "Apel Fuji", Weight = 1.0m, Stock = 50, Price = 35000, Discount = 0 },
-                    new MsProduct { Name = "Apel Merah", Weight = 1.0m, Stock = 30, Price = 30000, Discount = 5 },
-                    new MsProduct { Name = "Apel Hijau", Weight = 1.0m, Stock = 25, Price = 28000, Discount = 0 },
-                    new MsProduct { Name = "Susu UHT Full Cream", Weight = 1.0m, Stock = 40, Price = 18000, Discount = 0 },
-                    new MsProduct { Name = "Susu UHT Cokelat", Weight = 1.0m, Stock = 35, Price = 18000, Discount = 0 },
-                    new MsProduct { Name = "Susu UHT Stroberi", Weight = 1.0m, Stock = 30, Price = 18000, Discount = 0 },
-                    new MsProduct { Name = "Indomie Mi Goreng Spesial", Weight = 0.1m, Stock = 100, Price = 3100, Discount = 0 },
-                    new MsProduct { Name = "Aqua Air Mineral 600ml", Weight = 0.6m, Stock = 100, Price = 3500, Discount = 0 },
-                    new MsProduct { Name = "Bimoli Minyak Goreng 2L", Weight = 2.0m, Stock = 50, Price = 38500, Discount = 0 },
-                    new MsProduct { Name = "Gulaku Gula Pasir 1Kg", Weight = 1.0m, Stock = 60, Price = 16500, Discount = 0 }
-                );
-                context.SaveChanges();
-            }
-
-            if (!context.TrTransactions.Any())
+            if (!context.TrTransactions.Any() && context.MsProducts.Any())
             {
                 var cashId = context.LtPaymentMethods.FirstOrDefault(p => p.MethodName == "Cash")?.IdPaymentMethod ?? 1;
                 var debitId = context.LtPaymentMethods.FirstOrDefault(p => p.MethodName == "Debit")?.IdPaymentMethod ?? 2;
@@ -96,7 +69,8 @@ namespace Backend.Data
                     ("55356030926019", "2026-09-03 14:07", "55356", 5, cashId, 30000m),
                     ("76985030926020", "2026-09-03 14:20", "76985", 4, creditId, 47000m),
                     ("78886030926018", "2026-09-03 14:54", "78886", 5, debitId, 54000m),
-                    ("76985030926021", "2026-09-03 15:30", "76985", 2, cashId, 35000m)
+                    ("76985030926021", "2026-09-03 15:30", "76985", 2, cashId, 35000m),
+                    ("76985040926001", "2026-09-04 10:35", "76985", 14, cashId, 374000m)
                 };
 
                 foreach (var (inv, dt, uid, qty, pmId, total) in rawRows)

@@ -8,14 +8,14 @@
 <div class="pos-card">
     <div class="tab-navigation">
         <a href="/Index" class="tab-btn active">New Transaction</a>
-        <a href="/Transaction/History" class="tab-btn inactive">History Transaction</a>
+        <a href="/Transaction/History" class="tab-btn">History Transaction</a>
     </div>
 
     <div class="invoice-banner" id="invoiceBanner">Invoice No: @Model.InvoiceNo</div>
 
     <div class="search-input-wrapper">
-        <label class="section-label" for="productSearchInput">Cari Barang (Ketik: Apel / Susu, lalu tekan Enter)</label>
-        <input type="text" id="productSearchInput" class="input-text" placeholder="Ketik nama barang..." autocomplete="off" />
+        <label class="section-label" for="productSearchInput">Cari Barang</label>
+        <input type="text" id="productSearchInput" placeholder="Ketik nama barang..." autocomplete="off" />
     </div>
 
     <div id="searchResultContainer" style="display: none; margin-bottom: 20px;">
@@ -27,7 +27,7 @@
                     <th>Stock</th>
                     <th>Harga</th>
                     <th>Diskon</th>
-                    <th>Aksi</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody id="searchTableBody"></tbody>
@@ -56,7 +56,7 @@
                 <th>Diskon</th>
                 <th>Qty</th>
                 <th>Subtotal</th>
-                <th>Aksi</th>
+                <th>Action</th>
             </tr>
         </thead>
         <tbody id="cartTableBody"></tbody>
@@ -101,7 +101,7 @@
             tbody.innerHTML += `
                 <tr>
                     <td>${p.name}</td>
-                    <td>${p.weight} Kg</td>
+                    <td>${p.weight} g</td>
                     <td>${p.stock}</td>
                     <td>${formatRupiah(p.price)}</td>
                     <td>${p.discount}%</td>
@@ -141,6 +141,8 @@
         }
 
         document.getElementById("selectedItemContainer").style.display = "none";
+        document.getElementById("searchResultContainer").style.display = "none";
+        document.getElementById("productSearchInput").value = "";
         selectedProduct = null;
         renderCart();
     });

@@ -16,14 +16,8 @@ namespace Backend.Controllers
                 return BadRequest(new { success = false, message = "Username dan Password wajib diisi." });
 
             var user = await db.MsUsers.FirstOrDefaultAsync(u => u.Username.ToLower() == req.Username.Trim().ToLower() && u.Stsrc);
-            var expectedRole = req.Role.Equals("Kasir", StringComparison.OrdinalIgnoreCase) ? "Cashier" : req.Role;
-
-            if (user == null ||
-                (!user.Role.Equals(expectedRole, StringComparison.OrdinalIgnoreCase) && !user.Role.Equals(req.Role, StringComparison.OrdinalIgnoreCase)) ||
-                !SimpleHash.Verify(req.Password, user.PasswordHash))
-            {
+            if (user == null || !user.Role.Equals(req.Role, StringComparison.OrdinalIgnoreCase) || !SimpleHash.Verify(req.Password, user.PasswordHash))
                 return BadRequest(new { success = false, message = "Invalid login" });
-            }
 
             return Ok(new
             {
@@ -56,7 +50,7 @@ namespace Backend.Controllers
                 Username = req.Username.Trim(),
                 FullName = req.FullName.Trim(),
                 PasswordHash = SimpleHash.Sha256(req.Password),
-                Role = req.Role.Equals("Kasir", StringComparison.OrdinalIgnoreCase) ? "Cashier" : req.Role
+                Role = req.Role
             });
             await db.SaveChangesAsync();
 

@@ -3,24 +3,12 @@
 @{
     ViewData["Title"] = "History Transaction";
     ViewData["HeaderType"] = "RoleSession";
-    var isAdmin = Model.Role.Equals("Admin", System.StringComparison.OrdinalIgnoreCase);
 }
 
 <div class="pos-card">
     <div class="tab-navigation">
-        <a href="/Index" class="tab-btn inactive">New Transaction</a>
+        <a href="/Index" class="tab-btn">New Transaction</a>
         <a href="/Transaction/History" class="tab-btn active">History Transaction</a>
-    </div>
-
-    <div class="history-subtitle">
-        @if (isAdmin)
-        {
-            <span>Pencarian Data Transaksi <strong>(Menampilkan Semua Kasir)</strong></span>
-        }
-        else
-        {
-            <span>Pencarian Data Transaksi <strong>(Hanya Kasir: @Model.Username)</strong></span>
-        }
     </div>
 
     <div class="filter-bar">
@@ -29,13 +17,13 @@
         <button type="button" id="btnFilterData" class="btn-filter">Cari Data</button>
     </div>
 
-    <table class="pos-table" id="historyTable">
+    <table class="pos-table">
         <thead>
             <tr>
                 <th>No. Transaksi</th>
                 <th>Tanggal & Jam</th>
                 <th>Kasir</th>
-                <th>Jml Item</th>
+                <th>Qty</th>
                 <th>Pembayaran</th>
                 <th>Total Harga</th>
             </tr>
@@ -98,7 +86,7 @@
             });
 
             pagination.innerHTML = "";
-            if (data.totalPages > 1) {
+            if (data.totalPages >= 1) {
                 for (let i = 1; i <= data.totalPages; i++) {
                     const btn = document.createElement("button");
                     btn.type = "button";
