@@ -2,6 +2,11 @@
 -- 1. TABLE: LtPaymentMethod
 -- Menyimpan data master metode pembayaran (Cash, Debit, Credit).
 -- =======================================================================
+CREATE DATABASE BeeMartDb;
+GO
+USE BeeMartDb;
+GO
+
 CREATE TABLE [LtPaymentMethod] (
     [IdPaymentMethod] INT IDENTITY(1, 1) NOT NULL,
     [MethodName] NVARCHAR(50) NOT NULL,
@@ -529,16 +534,3 @@ VALUES
 (NEWID(), 'Desaku Kunyit Bubuk Sachet 10g', 10, 180, 1500, 0, 1, GETDATE(), 'SYSTEM', NULL, NULL),
 (NEWID(), 'Desaku Ketumbar Bubuk Sachet 10g', 10, 180, 1500, 0, 1, GETDATE(), 'SYSTEM', NULL, NULL),
 (NEWID(), 'Bamboe Bumbu Rendang 35g', 35, 90, 6500, 0, 1, GETDATE(), 'SYSTEM', NULL, NULL);
-
--- =======================================================================
--- 6. SEEDING MsUser (Admin & Kasir)
--- Password default: password123
--- =======================================================================
-INSERT INTO [MsUser] ([IdUser], [Username], [FullName], [PasswordHash], [Role], [Stsrc], [Datein], [Userin], [Dateup], [Userup])
-VALUES
-('00001', 'admin', 'Administrator', 'ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f', 'Admin', 1, GETDATE(), 'SYSTEM', NULL, NULL),
-('76985', 'steven', 'Steven Ciputra', 'ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f', 'Cashier', 1, GETDATE(), 'SYSTEM', NULL, NULL),
-('66859', 'gabri', 'Gabri', 'ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f', 'Cashier', 1, GETDATE(), 'SYSTEM', NULL, NULL),
-('55794', 'mona', 'Mona', 'ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f', 'Cashier', 1, GETDATE(), 'SYSTEM', NULL, NULL),
-('78886', 'felix', 'Felix', 'ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f', 'Cashier', 1, GETDATE(), 'SYSTEM', NULL, NULL),
-('55356', 'gobuta', 'Gobuta', 'ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f', 'Cashier', 1, GETDATE(), 'SYSTEM', NULL, NULL);

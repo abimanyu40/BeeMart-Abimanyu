@@ -5,15 +5,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddCors(opt => opt.AddPolicy("AllowAll", p => p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
-
-var conn = builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=BeeMart.db";
 builder.Services.AddDbContext<BeeMartDbContext>(opt =>
-{
-    if (conn.Contains(".db", StringComparison.OrdinalIgnoreCase))
-        opt.UseSqlite(conn);
-    else
-        opt.UseSqlServer(conn);
-});
+    opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
 

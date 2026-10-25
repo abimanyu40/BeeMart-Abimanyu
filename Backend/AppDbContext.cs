@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Backend.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -53,36 +52,18 @@ namespace Backend.Data
 
             if (!context.MsProducts.Any())
             {
-                var products = new List<MsProduct>
-                {
-                    new() { Name = "Apel Fuji", Weight = 1.0m, Stock = 50, Price = 35000, Discount = 0 },
-                    new() { Name = "Apel Merah", Weight = 1.0m, Stock = 30, Price = 30000, Discount = 5 },
-                    new() { Name = "Apel Hijau", Weight = 1.0m, Stock = 25, Price = 28000, Discount = 0 },
-                    new() { Name = "Susu UHT Full Cream", Weight = 1.0m, Stock = 40, Price = 18000, Discount = 0 }
-                };
-
-                var sqlPath = new[] { "QUERY CREATE TABLE N INSERT DATA.sql", "../QUERY CREATE TABLE N INSERT DATA.sql" }.FirstOrDefault(File.Exists);
-                if (sqlPath != null)
-                {
-                    var rx = new Regex(@"\(NEWID\(\),\s*'([^']+)',\s*([0-9\.]+),\s*([0-9\.]+),\s*([0-9\.]+),\s*([0-9\.]+)");
-                    foreach (var line in File.ReadLines(sqlPath))
-                    {
-                        var m = rx.Match(line);
-                        if (m.Success && !products.Any(p => p.Name.Equals(m.Groups[1].Value.Trim(), StringComparison.OrdinalIgnoreCase)))
-                        {
-                            products.Add(new MsProduct
-                            {
-                                Name = m.Groups[1].Value.Trim(),
-                                Weight = decimal.Parse(m.Groups[2].Value),
-                                Stock = int.Parse(m.Groups[3].Value),
-                                Price = decimal.Parse(m.Groups[4].Value),
-                                Discount = decimal.Parse(m.Groups[5].Value)
-                            });
-                        }
-                    }
-                }
-
-                context.MsProducts.AddRange(products);
+                context.MsProducts.AddRange(
+                    new MsProduct { Name = "Apel Fuji", Weight = 1.0m, Stock = 50, Price = 35000, Discount = 0 },
+                    new MsProduct { Name = "Apel Merah", Weight = 1.0m, Stock = 30, Price = 30000, Discount = 5 },
+                    new MsProduct { Name = "Apel Hijau", Weight = 1.0m, Stock = 25, Price = 28000, Discount = 0 },
+                    new MsProduct { Name = "Susu UHT Full Cream", Weight = 1.0m, Stock = 40, Price = 18000, Discount = 0 },
+                    new MsProduct { Name = "Susu UHT Cokelat", Weight = 1.0m, Stock = 35, Price = 18000, Discount = 0 },
+                    new MsProduct { Name = "Susu UHT Stroberi", Weight = 1.0m, Stock = 30, Price = 18000, Discount = 0 },
+                    new MsProduct { Name = "Indomie Mi Goreng Spesial", Weight = 0.1m, Stock = 100, Price = 3100, Discount = 0 },
+                    new MsProduct { Name = "Aqua Air Mineral 600ml", Weight = 0.6m, Stock = 100, Price = 3500, Discount = 0 },
+                    new MsProduct { Name = "Bimoli Minyak Goreng 2L", Weight = 2.0m, Stock = 50, Price = 38500, Discount = 0 },
+                    new MsProduct { Name = "Gulaku Gula Pasir 1Kg", Weight = 1.0m, Stock = 60, Price = 16500, Discount = 0 }
+                );
                 context.SaveChanges();
             }
 

@@ -9,51 +9,59 @@ namespace Backend.Models
     public class LtPaymentMethod
     {
         [Key] public int IdPaymentMethod { get; set; }
-        public string MethodName { get; set; } = string.Empty;
+        [MaxLength(50)] public string MethodName { get; set; } = string.Empty;
         public bool Stsrc { get; set; } = true;
-        public DateTime Datein { get; set; } = DateTime.UtcNow;
-        public string Userin { get; set; } = "SYSTEM";
+        public DateTime Datein { get; set; } = DateTime.Now;
+        [MaxLength(36)] public string Userin { get; set; } = "SYSTEM";
+        public DateTime? Dateup { get; set; }
+        [MaxLength(36)] public string? Userup { get; set; }
     }
 
     [Table("MsUser")]
     public class MsUser
     {
         [Key, MaxLength(5)] public string IdUser { get; set; } = string.Empty;
-        public string Username { get; set; } = string.Empty;
-        public string FullName { get; set; } = string.Empty;
-        public string PasswordHash { get; set; } = string.Empty;
-        public string Role { get; set; } = string.Empty;
+        [MaxLength(50)] public string Username { get; set; } = string.Empty;
+        [MaxLength(300)] public string FullName { get; set; } = string.Empty;
+        [MaxLength(255)] public string PasswordHash { get; set; } = string.Empty;
+        [MaxLength(20)] public string Role { get; set; } = string.Empty;
         public bool Stsrc { get; set; } = true;
-        public DateTime Datein { get; set; } = DateTime.UtcNow;
-        public string Userin { get; set; } = "SYSTEM";
+        public DateTime Datein { get; set; } = DateTime.Now;
+        [MaxLength(36)] public string Userin { get; set; } = "SYSTEM";
+        public DateTime? Dateup { get; set; }
+        [MaxLength(36)] public string? Userup { get; set; }
     }
 
     [Table("MsProduct")]
     public class MsProduct
     {
-        [Key] public string IdProduct { get; set; } = Guid.NewGuid().ToString();
-        public string Name { get; set; } = string.Empty;
-        public decimal Weight { get; set; }
+        [Key, MaxLength(36)] public string IdProduct { get; set; } = Guid.NewGuid().ToString();
+        [MaxLength(100)] public string Name { get; set; } = string.Empty;
+        [Column(TypeName = "decimal(10,2)")] public decimal Weight { get; set; }
         public int Stock { get; set; }
-        public decimal Price { get; set; }
-        public decimal Discount { get; set; }
+        [Column(TypeName = "decimal(18,2)")] public decimal Price { get; set; }
+        [Column(TypeName = "decimal(5,2)")] public decimal Discount { get; set; }
         public bool Stsrc { get; set; } = true;
-        public DateTime Datein { get; set; } = DateTime.UtcNow;
-        public string Userin { get; set; } = "SYSTEM";
+        public DateTime Datein { get; set; } = DateTime.Now;
+        [MaxLength(36)] public string Userin { get; set; } = "SYSTEM";
+        public DateTime? Dateup { get; set; }
+        [MaxLength(36)] public string? Userup { get; set; }
     }
 
     [Table("TrTransaction")]
     public class TrTransaction
     {
-        [Key] public string IdTransaction { get; set; } = Guid.NewGuid().ToString();
-        public string InvoiceNo { get; set; } = string.Empty;
+        [Key, MaxLength(36)] public string IdTransaction { get; set; } = Guid.NewGuid().ToString();
+        [MaxLength(20)] public string InvoiceNo { get; set; } = string.Empty;
         public DateTime TransactionDate { get; set; } = DateTime.Now;
-        public string IdUser { get; set; } = string.Empty;
+        [MaxLength(5)] public string IdUser { get; set; } = string.Empty;
         public int IdPaymentMethod { get; set; }
-        public decimal TotalPrice { get; set; }
+        [Column(TypeName = "decimal(18,2)")] public decimal TotalPrice { get; set; }
         public bool Stsrc { get; set; } = true;
-        public DateTime Datein { get; set; } = DateTime.UtcNow;
-        public string Userin { get; set; } = "SYSTEM";
+        public DateTime Datein { get; set; } = DateTime.Now;
+        [MaxLength(36)] public string Userin { get; set; } = "SYSTEM";
+        public DateTime? Dateup { get; set; }
+        [MaxLength(36)] public string? Userup { get; set; }
 
         public MsUser? User { get; set; }
         public LtPaymentMethod? PaymentMethod { get; set; }
@@ -63,16 +71,18 @@ namespace Backend.Models
     [Table("TrTransactionDetail")]
     public class TrTransactionDetail
     {
-        [Key] public string IdTransactionDetail { get; set; } = Guid.NewGuid().ToString();
-        public string IdTransaction { get; set; } = string.Empty;
-        public string IdProduct { get; set; } = string.Empty;
+        [Key, MaxLength(36)] public string IdTransactionDetail { get; set; } = Guid.NewGuid().ToString();
+        [MaxLength(36)] public string IdTransaction { get; set; } = string.Empty;
+        [MaxLength(36)] public string IdProduct { get; set; } = string.Empty;
         public int Qty { get; set; }
-        public decimal Price { get; set; }
-        public decimal Discount { get; set; }
-        public decimal SubTotal { get; set; }
+        [Column(TypeName = "decimal(18,2)")] public decimal Price { get; set; }
+        [Column(TypeName = "decimal(5,2)")] public decimal Discount { get; set; }
+        [Column(TypeName = "decimal(18,2)")] public decimal SubTotal { get; set; }
         public bool Stsrc { get; set; } = true;
-        public DateTime Datein { get; set; } = DateTime.UtcNow;
-        public string Userin { get; set; } = "SYSTEM";
+        public DateTime Datein { get; set; } = DateTime.Now;
+        [MaxLength(36)] public string Userin { get; set; } = "SYSTEM";
+        public DateTime? Dateup { get; set; }
+        [MaxLength(36)] public string? Userup { get; set; }
 
         public TrTransaction? Transaction { get; set; }
         public MsProduct? Product { get; set; }
